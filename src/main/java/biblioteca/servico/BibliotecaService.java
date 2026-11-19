@@ -2,6 +2,7 @@ package biblioteca.servico;
 
 
 import biblioteca.excecao.EntidadeNaoEncontradaException;
+import biblioteca.excecao.LivroIndisponivelException;
 import biblioteca.excecao.UsuarioBloqueadoException;
 import biblioteca.modelo.Emprestimo;
 import biblioteca.modelo.Livro;
@@ -15,6 +16,7 @@ public class BibliotecaService {
     private static final int LIMITE_EMPRESTIMOS = 3;
     private static final int IDADE_MINIMA = 12;
     private static final int PRAZO_DIAS = 14;
+    private int proximoIdEmprestimo = 1;
 
     private final Repositorio<Emprestimo, Integer> emprestimos;
     private final Repositorio<Livro, Integer> livros;
@@ -28,7 +30,7 @@ public class BibliotecaService {
     }
 
 
-    public void emprestarLivro(int idLivro, int idUsuario, LocalDate hoje) throws EntidadeNaoEncontradaException, UsuarioBloqueadoException {
+    public void emprestarLivro(int idLivro, int idUsuario, LocalDate hoje) throws EntidadeNaoEncontradaException, UsuarioBloqueadoException, LivroIndisponivelException {
         Livro livro = livros.buscarPorId(idLivro)
                 .orElseThrow(() -> new EntidadeNaoEncontradaException("Livro não encontrado: " + idLivro));
         Usuario usuario = usuarios.buscarPorId(idUsuario)
@@ -36,11 +38,26 @@ public class BibliotecaService {
         validarMultaPendente(usuario);
         validarLimite(usuario);
         validarIdade(usuario, hoje);
+        validarLivroDisponivel(livro);
+
+        Emprestimo emprestimo = new Emprestimo(proximoIdEmprestimo++,livro,usuario,hoje,hoje.plusDays(PRAZO_DIAS));
+        emprestimos.salvar(emprestimo);
+
 
 
 
 
     }
+
+    private void validarLivroDisponivel(Livro livro) throws LivroIndisponivelException {
+        boolean livroEmprestado = emprestimos.listarTodos().stream().filter(e -> e.getLivro().id() == livro.id()).anyMatch(Emprestimo::estaAtivo);
+        if(livroEmprestado){
+            throw new LivroIndisponivelException("O livro ja foi emprestado ! ");
+        }
+
+
+    }
+
 
     private void validarLimite(Usuario usuario) throws UsuarioBloqueadoException {
         long count = emprestimos.listarTodos().stream().filter(Emprestimo::estaAtivo).filter(e -> e.getUsuario().equals(usuario)).count();
@@ -62,6 +79,7 @@ public class BibliotecaService {
             throw new UsuarioBloqueadoException("Idade mínima: " + IDADE_MINIMA + " anos");
         }
     }
+
 
 
 }

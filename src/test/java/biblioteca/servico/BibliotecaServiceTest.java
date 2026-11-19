@@ -87,26 +87,62 @@ class BibliotecaServiceTest {
 
         assertDoesNotThrow(() -> servico.emprestarLivro(10, 1, HOJE));
     }
-//    @Test
-     //Aguardado o metodo emprestarLivros ficar completo
-//    void deveBloquearUsuarioCom3EmprestivosAtivos(){
-//        Usuario caio = new Usuario(1, "Caio", "caio@mail.com",LocalDate.of(2000, 1, 1));
-//        usuarios.salvar(caio);
-//        livros.salvar(new Livro(10, "Senhor dos Aneis", "J. R. R. Tolkien", 1954));
-//        livros.salvar(new Livro(11, "1984", "George Orwell", 1949));
-//        livros.salvar(new Livro(12, "Duna", "Frank Herbert", 1965));
-//        livros.salvar(new Livro(13, "O Hobbit", "J. R. R. Tolkien", 1937));
-//
-//        assertDoesNotThrow(() -> servico.emprestarLivro(10, 1, HOJE));
-//        assertDoesNotThrow(() -> servico.emprestarLivro(11, 1, HOJE));
-//        assertDoesNotThrow(() -> servico.emprestarLivro(12, 1, HOJE));
-//
-//        UsuarioBloqueadoException e = assertThrows(UsuarioBloqueadoException.class,
-//                () -> servico.emprestarLivro(13, 1, HOJE));
-//        assertTrue(e.getMessage().contains("limite"));
-//
-//
-//    }
+    @Test
+    void deveBloquearUsuarioCom3EmprestivosAtivos(){
+        Usuario caio = new Usuario(1, "Caio", "caio@mail.com",LocalDate.of(2000, 1, 1));
+        usuarios.salvar(caio);
+        livros.salvar(new Livro(10, "Senhor dos Aneis", "J. R. R. Tolkien", 1954));
+        livros.salvar(new Livro(11, "1984", "George Orwell", 1949));
+        livros.salvar(new Livro(12, "Duna", "Frank Herbert", 1965));
+        livros.salvar(new Livro(13, "O Hobbit", "J. R. R. Tolkien", 1937));
+
+        assertDoesNotThrow(() -> servico.emprestarLivro(10, 1, HOJE));
+        assertDoesNotThrow(() -> servico.emprestarLivro(11, 1, HOJE));
+        assertDoesNotThrow(() -> servico.emprestarLivro(12, 1, HOJE));
+
+        UsuarioBloqueadoException e = assertThrows(UsuarioBloqueadoException.class,
+                () -> servico.emprestarLivro(13, 1, HOJE));
+        assertTrue(e.getMessage().contains("limite"));
+        assertEquals(3, emprestimos.listarTodos().size());
+
+
+    }
+    @Test
+    void devePermitirTerceiroEmprestimoQuandoTemDoisAtivos() {
+        Usuario caio = new Usuario(1, "Caio", "caio@mail.com", LocalDate.of(2000, 1, 1));
+        usuarios.salvar(caio);
+        livros.salvar(new Livro(10, "Senhor dos Aneis", "J. R. R. Tolkien", 1954));
+        livros.salvar(new Livro(11, "1984", "George Orwell", 1949));
+        livros.salvar(new Livro(12, "Duna", "Frank Herbert", 1965));
+
+        // Faz 2 empréstimos
+        assertDoesNotThrow(() -> servico.emprestarLivro(10, 1, HOJE));
+        assertDoesNotThrow(() -> servico.emprestarLivro(11, 1, HOJE));
+
+        // O 3º empréstimo deve ser permitido porque só tem 2 ativos no momento
+        assertDoesNotThrow(() -> servico.emprestarLivro(12, 1, HOJE));
+    }
+
+
+
+    @Test
+    void naoDeveAfetarPrimeiroUsuarioAoEmprestarParaOutro() {
+        Usuario caio = new Usuario(1, "Caio", "caio@mail.com", LocalDate.of(2000, 1, 1));
+        Usuario ana = new Usuario(2, "Ana", "ana@mail.com", LocalDate.of(2001, 5, 10));
+        usuarios.salvar(caio);
+        usuarios.salvar(ana);
+
+        livros.salvar(new Livro(10, "Livro A", "Autor A", 2000));
+        livros.salvar(new Livro(11, "Livro B", "Autor B", 2001));
+        livros.salvar(new Livro(12, "Livro C", "Autor C", 2002));
+        livros.salvar(new Livro(13, "Livro D", "Autor D", 2003));
+
+        assertDoesNotThrow(() -> servico.emprestarLivro(10, 1, HOJE)); // ID 1 = Caio
+        assertDoesNotThrow(() -> servico.emprestarLivro(11, 1, HOJE));
+        assertDoesNotThrow(() -> servico.emprestarLivro(12, 1, HOJE));
+
+        assertDoesNotThrow(() -> servico.emprestarLivro(13, 2, HOJE));
+    }
 
 
 
