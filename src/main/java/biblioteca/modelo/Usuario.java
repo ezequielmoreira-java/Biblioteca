@@ -50,6 +50,8 @@ public class Usuario {
         this.multaPedente = true;
     }
 
+    public void removerMulta() {this.multaPedente = false;}
+
 
 
     @Override

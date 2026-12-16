@@ -51,7 +51,6 @@ public class Emprestimo {
         if(data == null) throw new IllegalArgumentException("Data de devolução invalida !");
         dataDevolucao = data;
 
-
     }
 
     public LocalDate getDataEmprestimo() {

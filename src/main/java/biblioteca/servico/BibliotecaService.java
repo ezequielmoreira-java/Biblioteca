@@ -1,6 +1,7 @@
 package biblioteca.servico;
 
 
+import biblioteca.excecao.DevolucaoRepetidaException;
 import biblioteca.excecao.EntidadeNaoEncontradaException;
 import biblioteca.excecao.LivroIndisponivelException;
 import biblioteca.excecao.UsuarioBloqueadoException;
@@ -10,6 +11,7 @@ import biblioteca.modelo.Usuario;
 import biblioteca.repositorio.Repositorio;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 
 
 public class BibliotecaService {
@@ -49,6 +51,39 @@ public class BibliotecaService {
 
     }
 
+
+
+    public void devolverLivro(int idEmprestimo ,LocalDate hoje) throws EntidadeNaoEncontradaException {
+        Emprestimo emprestimo = emprestimos.buscarPorId(idEmprestimo)
+                .orElseThrow(() -> new EntidadeNaoEncontradaException("Emprestimo não encontrado: " + idEmprestimo));
+
+        if (emprestimo.getDataDevolucao().isPresent()) {
+            String dataFormatada = emprestimo.getDataDevolucao()
+                    .map(LocalDate::toString)
+                    .orElse("data desconhecida");
+            throw new DevolucaoRepetidaException("O livro já foi devolvido na data: " + dataFormatada);
+        }
+        emprestimo.registrarDevolucao(hoje);
+
+        double multa = valorMulta(emprestimo,hoje);
+        if(multa > 0){
+            emprestimo.getUsuario().registarMulta();
+        }
+    }
+
+    public void pagarMulta(int idUsuario) throws EntidadeNaoEncontradaException {
+        Usuario usuario = usuarios.buscarPorId(idUsuario)
+                .orElseThrow(() -> new EntidadeNaoEncontradaException("Usuário não encontrado: " + idUsuario));
+        usuario.removerMulta();
+
+    }
+
+
+
+
+
+
+
     private void validarLivroDisponivel(Livro livro) throws LivroIndisponivelException {
         boolean livroEmprestado = emprestimos.listarTodos().stream().filter(e -> e.getLivro().id() == livro.id()).anyMatch(Emprestimo::estaAtivo);
         if(livroEmprestado){
@@ -57,6 +92,15 @@ public class BibliotecaService {
 
 
     }
+    private double valorMulta(Emprestimo emprestimo,LocalDate hoje){
+        long diferencaDias = ChronoUnit.DAYS.between(emprestimo.getDataPrevistaDevolucao(),hoje);
+        double valorMulta = 0;
+        if(diferencaDias > 0){
+            valorMulta = diferencaDias * 2;
+        }
+        return valorMulta;
+    }
+
 
 
     private void validarLimite(Usuario usuario) throws UsuarioBloqueadoException {
