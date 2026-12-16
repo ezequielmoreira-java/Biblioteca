@@ -1,7 +1,7 @@
 package biblioteca.excecao;
 
 public class DevolucaoRepetidaException extends RuntimeException {
-  public DevolucaoRepetidaException(String message) {
-    super(message);
-  }
+    public DevolucaoRepetidaException(String message) {
+        super(message);
+    }
 }
