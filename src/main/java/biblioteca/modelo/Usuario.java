@@ -23,6 +23,10 @@ public class Usuario {
         this.dataNasc = dataNasc;
     }
 
+    public double getMultaDevida() {
+        return multaDevida;
+    }
+
     public String getNome() {
         return nome;
     }
@@ -31,9 +35,7 @@ public class Usuario {
         return email;
     }
 
-    public LocalDate getDataNasc() {
-        return dataNasc;
-    }
+    public LocalDate getDataNasc() {return dataNasc;}
 
     public int getId() {
         return id;

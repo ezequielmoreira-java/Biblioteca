@@ -15,6 +15,8 @@ import java.time.Month;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 
@@ -32,6 +34,24 @@ public class BibliotecaService {
         this.emprestimos = emprestimo;
         this.livros = livro;
         this.usuarios = usuario;
+
+    }
+
+
+
+    public void cadastrarLivro(Livro livro){
+        if(livro == null) throw new IllegalArgumentException("Livro não pode ser nulo");
+        if (livros.buscarPorId(livro.id()).isPresent()) throw new IllegalArgumentException("Já existe um livro com o id: " + livro.id());
+
+        livros.salvar(livro);
+
+    }
+
+    public void cadastrarUsuario(Usuario usuario){
+        if(usuario == null) throw new IllegalArgumentException("Usuario não pode ser nulo");
+        if (usuarios.buscarPorId(usuario.getId()).isPresent()) throw new IllegalArgumentException("Já existe um usuario com o id: " + usuario.getId());
+
+        usuarios.salvar(usuario);
 
     }
 
@@ -71,7 +91,7 @@ public class BibliotecaService {
 
         double multa = valorMulta(emprestimo,hoje);
         if(multa > 0){
-            emprestimo.getUsuario().registarMulta();
+            emprestimo.getUsuario().registarMulta(multa);
         }
     }
 
@@ -82,8 +102,13 @@ public class BibliotecaService {
 
     }
 
+    //  ----- Relatorios ----
+
     public List<Emprestimo> emprestimosAtrasados(LocalDate hoje){
-        return emprestimos.listarTodos().stream().filter(s-> s.getDataDevolucao().isEmpty()).filter(s-> s.getDataPrevistaDevolucao().isAfter(hoje)).toList();
+        return emprestimos.listarTodos().stream()
+                .filter(s-> s.getDataDevolucao().isEmpty())
+                .filter(s-> s.getDataPrevistaDevolucao().isBefore(hoje))
+                .toList();
     }
 
     public List<Map.Entry<Livro, Long>> topTresLivrosMaisEmprestados() {
@@ -103,6 +128,35 @@ public class BibliotecaService {
                 .entrySet().stream().sorted(Map.Entry.comparingByKey()).toList();
     }
 
+    public Map<String,Double> totalMultarUsuario(){
+
+        return usuarios.listarTodos().stream()
+                .filter(u -> u.isMultaPendente() && u.getMultaDevida() > 0)
+                .collect(Collectors.toMap(Usuario::getNome, Usuario::getMultaDevida,Double::sum));
+
+    }
+
+    public Optional<Map.Entry<String, Long>> usuarioMaisEmprestimos(){
+        return emprestimos.listarTodos().stream()
+                .collect(Collectors.groupingBy(e-> e.getUsuario().getNome(),Collectors.counting()))
+                .entrySet().stream().max(Map.Entry.comparingByValue());
+    }
+
+    public List<String> autoresDistintosEmOrdemAlfabetica(){
+       return livros.listarTodos().stream()
+               .map(Livro::autor)
+               .distinct()
+               .sorted(String.CASE_INSENSITIVE_ORDER)
+               .toList();
+    }
+
+    public List<Livro> livrosNuncaEmprestados(){
+         Set<Integer> idsEmprestados =  emprestimos.listarTodos().stream()
+                 .map(e->e.getLivro().id()).collect(Collectors.toSet());
+         return livros.listarTodos().stream()
+                 .filter(l->!idsEmprestados.contains(l.id()))
+                 .toList();
+    }
 
 
 
@@ -113,6 +167,8 @@ public class BibliotecaService {
 
 
 
+
+     // ------ Validações ------
 
     private void validarLivroDisponivel(Livro livro) throws LivroIndisponivelException {
         boolean livroEmprestado = emprestimos.listarTodos().stream().filter(e -> e.getLivro().id() == livro.id()).anyMatch(Emprestimo::estaAtivo);
@@ -153,6 +209,8 @@ public class BibliotecaService {
             throw new UsuarioBloqueadoException("Idade mínima: " + IDADE_MINIMA + " anos");
         }
     }
+
+
 
 
 

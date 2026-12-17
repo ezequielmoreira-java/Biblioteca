@@ -9,19 +9,19 @@ Sistema de console em Java para controlar empréstimos de livros, com prazo de d
 ## Funcionalidades
 
 - [X] Estruturação da arquitetura e pacotes do projeto
-- [ ] Cadastro de livros
-- [ ] Cadastro de usuários
+- [X] Cadastro de livros
+- [X] Cadastro de usuários
 - [X] Empréstimo de livros
 - [X] Devolução de livros
 - [X] Pagamento de multas
-- [ ] Relatórios do sistema:
+- [X] Relatórios do sistema:
     - [X] empréstimos atrasados
     - [X] top 3 livros mais emprestados
     - [X] empréstimos por mês
-    - [ ] total de multas por usuário
-    - [ ] usuário com mais empréstimos
-    - [ ] autores distintos
-    - [ ] livros nunca emprestados
+    - [X] total de multas por usuário
+    - [X] usuário com mais empréstimos
+    - [X] autores distintos
+    - [X] livros nunca emprestados
 
 ---
 
