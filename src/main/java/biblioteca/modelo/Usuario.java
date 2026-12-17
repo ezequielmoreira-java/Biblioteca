@@ -9,6 +9,7 @@ public class Usuario {
     private String nome;
     private String email;
     private LocalDate dataNasc;
+    private double multaDevida;
     private boolean multaPedente;
 
     public Usuario(int id,String nome, String email, LocalDate dataNasc) {
@@ -46,11 +47,15 @@ public class Usuario {
         return multaPedente;
     }
 
-   public void registarMulta() {
+   public void registarMulta(double valor) {
+       this.multaDevida += valor;
         this.multaPedente = true;
     }
 
-    public void removerMulta() {this.multaPedente = false;}
+    public void removerMulta() {
+        this.multaDevida = 0.0;
+        this.multaPedente = false;
+    }
 
 
 
