@@ -11,7 +11,11 @@ import biblioteca.modelo.Usuario;
 import biblioteca.repositorio.Repositorio;
 
 import java.time.LocalDate;
+import java.time.Month;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 
 public class BibliotecaService {
@@ -77,6 +81,32 @@ public class BibliotecaService {
         usuario.removerMulta();
 
     }
+
+    public List<Emprestimo> emprestimosAtrasados(LocalDate hoje){
+        return emprestimos.listarTodos().stream().filter(s-> s.getDataDevolucao().isEmpty()).filter(s-> s.getDataPrevistaDevolucao().isAfter(hoje)).toList();
+    }
+
+    public List<Map.Entry<Livro, Long>> topTresLivrosMaisEmprestados() {
+        return emprestimos.listarTodos().stream()
+                .collect(Collectors.groupingBy(Emprestimo::getLivro, Collectors.counting()))
+                .entrySet().stream()
+                .sorted(Map.Entry.<Livro, Long>comparingByValue().reversed()
+                        .thenComparing(e -> e.getKey().titulo()))
+                .limit(3)
+                .toList();
+    }
+
+
+    public List<Map.Entry<Month,Long>> emprestimosPorMes(){
+        return emprestimos.listarTodos().stream()
+                .collect(Collectors.groupingBy(e-> e.getDataEmprestimo().getMonth(),Collectors.counting()))
+                .entrySet().stream().sorted(Map.Entry.comparingByKey()).toList();
+    }
+
+
+
+
+
 
 
 

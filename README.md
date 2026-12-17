@@ -15,9 +15,9 @@ Sistema de console em Java para controlar empréstimos de livros, com prazo de d
 - [X] Devolução de livros
 - [X] Pagamento de multas
 - [ ] Relatórios do sistema:
-    - [ ] empréstimos atrasados
-    - [ ] top 3 livros mais emprestados
-    - [ ] empréstimos por mês
+    - [X] empréstimos atrasados
+    - [X] top 3 livros mais emprestados
+    - [X] empréstimos por mês
     - [ ] total de multas por usuário
     - [ ] usuário com mais empréstimos
     - [ ] autores distintos
